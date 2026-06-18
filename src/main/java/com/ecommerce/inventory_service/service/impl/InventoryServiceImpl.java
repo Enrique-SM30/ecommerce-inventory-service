@@ -86,4 +86,21 @@ public class InventoryServiceImpl implements InventoryService {
 
         log.info("Inventario eliminado con id: {}", id);
     }
+
+    @Override
+    @Transactional
+    public void reduceStock(String sku, Integer quantity) {
+
+        Inventory inventory = inventoryRepository.findBySku(sku).orElseThrow(
+                () -> new RuntimeException("Producto no encontrado: " + sku)
+        );
+
+        if(inventory.getQuantity() < quantity){
+            throw new RuntimeException("Stock insuficiente para: " + sku);
+        }
+
+        inventory.setQuantity(inventory.getQuantity() - quantity);
+        inventoryRepository.save(inventory);
+
+    }
 }
